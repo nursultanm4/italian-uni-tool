@@ -1,0 +1,40 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model University {
+  id       Int       @id @default(autoincrement())
+  name     String
+  city     String
+  region   String?
+  ranking  Int?
+  website  String?
+  programs Program[]
+
+  createdAt DateTime @default(now())
+}
+
+model Program {
+  id           Int        @id @default(autoincrement())
+  name         String
+  language     String     @default("English")
+  degreeLevel  String     // "Bachelor" | "Master"
+  tuitionFee   Float?
+  university   University @relation(fields: [universityId], references: [id])
+  universityId Int
+
+  requirements Requirement[]
+}
+
+model Requirement {
+  id        Int     @id @default(autoincrement())
+  type      String  // "GPA" | "IELTS" | "TOLC" | "CISIA" | "Portfolio" | "Motivation Letter"
+  details   String
+  program   Program @relation(fields: [programId], references: [id])
+  programId Int
+}
