@@ -12,3 +12,4 @@ Thumbs.db
 *.tfstate
 *.tfstate.backup
 .terraform.lock.hcl
+AGENTS.md
