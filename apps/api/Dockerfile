@@ -5,7 +5,7 @@ WORKDIR /app
 COPY package.json bun.lock ./
 COPY apps/api/package.json ./apps/api/
 
-RUN bun install --frozen-lockfile
+RUN bun install
 
 COPY apps/api/prisma ./apps/api/prisma
 RUN cd apps/api && bunx prisma generate

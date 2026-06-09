@@ -1,10 +1,4 @@
-type University = {
-  id: number
-  name: string
-  city: string
-  ranking: number
-  programs: string[]
-}
+import UniversityList, { type University } from './UniversityList'
 
 async function getUniversities(): Promise<University[]> {
   try {
@@ -18,43 +12,176 @@ async function getUniversities(): Promise<University[]> {
   }
 }
 
+const features = [
+  {
+    icon: '🎓',
+    title: 'Find Universities & Programs',
+    text: 'Browse Italian universities and English-taught programs, with rankings, cities, and tuition fees.',
+    href: '#universities',
+  },
+  {
+    icon: '✅',
+    title: 'Entry Requirements',
+    text: 'GPA equivalency, language certificates (IELTS / TOLC / CISIA), portfolios, and motivational letters.',
+    href: '#requirements',
+  },
+  {
+    icon: '🧭',
+    title: 'Application Portal Guide',
+    text: 'Step-by-step help with Universitaly and university-specific portals, from signup to submission.',
+    href: '#portal',
+  },
+]
+
+const requirements = [
+  {
+    label: 'GPA Equivalency',
+    desc: 'Convert your Central Asian diploma grades to the Italian scale. Most programs expect the equivalent of a strong B average (28/30 in Italian grading).',
+  },
+  {
+    label: 'Language Certificate',
+    desc: 'English-taught programs typically require IELTS 6.0–6.5 or equivalent. Sciences and engineering often require TOLC-I or CISIA admission tests.',
+  },
+  {
+    label: 'Portfolio',
+    desc: 'Design, architecture, and arts programs require a portfolio. Start collecting and curating your work well before the application deadline.',
+  },
+  {
+    label: 'Motivational Letter',
+    desc: 'A focused letter explaining why this program, this university, and why Italy. Specific and personal beats generic every time.',
+  },
+]
+
+const portalSteps = [
+  {
+    step: '01',
+    title: 'Pre-enroll on Universitaly',
+    desc: 'The national portal universitaly.it is where you declare your chosen university and program. Required for the study visa.',
+  },
+  {
+    step: '02',
+    title: 'Apply on the university portal',
+    desc: 'Each university has its own application system for uploading documents, transcripts, and paying fees. Create your account early.',
+  },
+  {
+    step: '03',
+    title: 'Apply for a study visa',
+    desc: 'With your pre-enrollment confirmed, book an appointment at the Italian consulate in your country for a type-D student visa.',
+  },
+]
+
 export default async function HomePage() {
   const universities = await getUniversities()
 
   return (
-    <div>
-      <h1 className="text-3xl font-bold mb-2">Find Your University in Italy</h1>
-      <p className="text-gray-500 mb-8">
-        A guide for Central Asian students applying to Italian universities.
-      </p>
-
-      <h2 className="text-xl font-semibold mb-4">Universities</h2>
-
-      {universities.length === 0 ? (
-        <p className="text-gray-400">Could not load universities. Is the API running?</p>
-      ) : (
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {universities.map((uni) => (
-            <div
-              key={uni.id}
-              className="bg-white rounded-xl border border-gray-200 p-5 shadow-sm"
+    <>
+      {/* Hero */}
+      <section className="border-b border-slate-100 bg-gradient-to-b from-slate-50 to-white">
+        <div className="mx-auto max-w-6xl px-6 py-24 text-center">
+          <div className="mb-5 inline-flex items-center gap-2 rounded-full border border-indigo-100 bg-indigo-50 px-4 py-1.5 text-xs font-semibold text-indigo-600 tracking-wide uppercase">
+            For Central Asian students &nbsp; 🇰🇿 🇺🇿 🇰🇬 🇹🇯 🇹🇲
+          </div>
+          <h1 className="mx-auto max-w-3xl text-4xl font-bold tracking-tight text-slate-900 sm:text-[3.25rem] sm:leading-[1.15]">
+            Your path to studying in{' '}
+            <span className="text-indigo-600">Italy</span>,<br className="hidden sm:block" /> made clear.
+          </h1>
+          <p className="mx-auto mt-5 max-w-xl text-lg text-slate-500 leading-relaxed">
+            Find universities and programs, understand what you need to apply,
+            and navigate the Italian application portal — all in one place.
+          </p>
+          <div className="mt-9 flex flex-wrap justify-center gap-3">
+            <a
+              href="#universities"
+              className="rounded-xl bg-indigo-600 px-6 py-3 text-sm font-semibold text-white shadow-sm transition-all duration-200 hover:bg-indigo-700 hover:shadow-md"
             >
-              <div className="flex items-center justify-between mb-1">
-                <span className="text-xs text-gray-400 font-medium">#{uni.ranking}</span>
-                <span className="text-xs bg-blue-50 text-blue-600 px-2 py-0.5 rounded-full">
-                  {uni.city}
-                </span>
-              </div>
-              <h3 className="font-semibold text-gray-900 mb-2">{uni.name}</h3>
-              <ul className="text-sm text-gray-500 space-y-0.5">
-                {uni.programs.map((p) => (
-                  <li key={p}>· {p}</li>
-                ))}
-              </ul>
-            </div>
+              Explore Universities
+            </a>
+            <a
+              href="#requirements"
+              className="rounded-xl border border-slate-200 bg-white px-6 py-3 text-sm font-semibold text-slate-700 shadow-sm transition-all duration-200 hover:border-slate-300 hover:shadow-md"
+            >
+              View Requirements
+            </a>
+          </div>
+        </div>
+      </section>
+
+      {/* Feature cards */}
+      <section className="mx-auto max-w-6xl px-6 py-16">
+        <div className="grid gap-4 md:grid-cols-3">
+          {features.map((f) => (
+            <a
+              key={f.title}
+              href={f.href}
+              className="rounded-2xl border border-slate-200 bg-slate-50 p-6 transition-all duration-200 hover:border-indigo-200 hover:bg-white hover:shadow-md"
+            >
+              <div className="mb-3 text-2xl">{f.icon}</div>
+              <h3 className="mb-2 text-sm font-bold text-slate-900">{f.title}</h3>
+              <p className="text-sm leading-relaxed text-slate-500">{f.text}</p>
+            </a>
           ))}
         </div>
-      )}
-    </div>
+      </section>
+
+      {/* Universities */}
+      <section id="universities" className="scroll-mt-16 border-t border-slate-100 bg-slate-50 py-16">
+        <div className="mx-auto max-w-6xl px-6">
+          <div className="mb-8">
+            <h2 className="text-2xl font-bold text-slate-900">Universities</h2>
+            <p className="mt-1 text-slate-500">
+              Top Italian universities and their programs for international students.
+            </p>
+          </div>
+          <UniversityList universities={universities} />
+        </div>
+      </section>
+
+      {/* Requirements */}
+      <section id="requirements" className="scroll-mt-16 py-16">
+        <div className="mx-auto max-w-6xl px-6">
+          <div className="mb-8">
+            <h2 className="text-2xl font-bold text-slate-900">Entry Requirements</h2>
+            <p className="mt-1 text-slate-500">
+              What you typically need to prepare before applying.
+            </p>
+          </div>
+          <div className="grid gap-4 sm:grid-cols-2">
+            {requirements.map((r) => (
+              <div
+                key={r.label}
+                className="rounded-2xl border border-slate-200 bg-white p-6"
+              >
+                <h3 className="mb-2 text-sm font-bold text-slate-900">{r.label}</h3>
+                <p className="text-sm leading-relaxed text-slate-500">{r.desc}</p>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* Portal */}
+      <section id="portal" className="scroll-mt-16 border-t border-slate-100 bg-slate-50 py-16">
+        <div className="mx-auto max-w-6xl px-6">
+          <div className="mb-8">
+            <h2 className="text-2xl font-bold text-slate-900">How to Apply</h2>
+            <p className="mt-1 text-slate-500">Three stages from decision to visa.</p>
+          </div>
+          <div className="grid gap-4 md:grid-cols-3">
+            {portalSteps.map((s) => (
+              <div
+                key={s.step}
+                className="rounded-2xl border border-slate-200 bg-white p-6"
+              >
+                <div className="mb-4 text-3xl font-black text-indigo-100 leading-none select-none">
+                  {s.step}
+                </div>
+                <h3 className="mb-2 text-sm font-bold text-slate-900">{s.title}</h3>
+                <p className="text-sm leading-relaxed text-slate-500">{s.desc}</p>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+    </>
   )
 }
