@@ -13,19 +13,18 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - uses: actions/setup-node@v4
+      - uses: oven-sh/setup-bun@v1
         with:
-          node-version: '20'
-          cache: 'npm'
+          bun-version: latest
 
       - name: Install dependencies
-        run: npm ci
+        run: bun install --frozen-lockfile
 
       - name: Type check API
-        run: cd apps/api && npx tsc --noEmit
+        run: cd apps/api && bunx tsc --noEmit
 
       - name: Type check Web
-        run: cd apps/web && npx tsc --noEmit
+        run: cd apps/web && bunx tsc --noEmit
 
   build:
     name: Build Docker Images

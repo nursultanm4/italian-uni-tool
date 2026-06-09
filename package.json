@@ -5,10 +5,7 @@
     "apps/*"
   ],
   "scripts": {
-    "dev": "concurrently \"npm run dev --workspace=apps/web\" \"npm run dev --workspace=apps/api\"",
-    "build": "npm run build --workspace=apps/web && npm run build --workspace=apps/api"
-  },
-  "devDependencies": {
-    "concurrently": "^8.2.2"
+    "dev": "bun run --filter './apps/*' dev",
+    "build": "bun run --filter './apps/*' build"
   }
 }

@@ -17,7 +17,7 @@ italian-uni-tool/
 
 **Database** — PostgreSQL. Locally via Docker. In production via Supabase (free tier).
 
-**Shared** — Root `package.json` uses npm workspaces. Running `npm install` at the root installs deps for both apps.
+**Shared** — Root `package.json` uses bun workspaces. Running `bun install` at the root installs deps for both apps.
 
 ---
 
@@ -39,11 +39,11 @@ docker compose up postgres -d
 
 # Run API
 cd apps/api
-npm run dev        # starts Fastify on port 4000
+bun dev        # starts Fastify on port 4000
 
 # Run web (separate terminal)
 cd apps/web
-npm run dev        # starts Next.js on port 3000
+bun dev        # starts Next.js on port 3000
 ```
 
 ### Run everything with Docker
@@ -57,17 +57,17 @@ docker compose up --build
 ### Type check
 
 ```bash
-cd apps/api && npx tsc --noEmit
-cd apps/web && npx tsc --noEmit
+cd apps/api && bunx tsc --noEmit
+cd apps/web && bunx tsc --noEmit
 ```
 
 ### Database
 
 ```bash
 cd apps/api
-npm run db:migrate    # run migrations
-npm run db:studio     # open Prisma Studio (visual DB browser)
-npm run db:generate   # regenerate Prisma client after schema changes
+bun db:migrate    # run migrations
+bun db:studio     # open Prisma Studio (visual DB browser)
+bun db:generate   # regenerate Prisma client after schema changes
 ```
 
 ### Environment variables
