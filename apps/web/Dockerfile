@@ -3,12 +3,14 @@ FROM oven/bun:1
 WORKDIR /app
 
 COPY package.json bun.lock ./
+COPY apps/web/package.json ./apps/web/
+
 RUN bun install --frozen-lockfile
 
-COPY . .
+COPY apps/web ./apps/web
 
-RUN bun run build
+RUN cd apps/web && bun run build
 
 EXPOSE 3000
 
-CMD ["bun", "run", "start"]
+CMD ["bun", "--cwd", "apps/web", "run", "start"]
