@@ -1,6 +1,6 @@
 # Italian Uni Tool
 
-A web application that helps Central Asia students navigate the process of applying to Italian universities.
+Help Central Asia students navigate the process of applying to Italian universities.
 
 ## What This App Does
 
