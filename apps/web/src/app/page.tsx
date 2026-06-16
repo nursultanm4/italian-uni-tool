@@ -167,15 +167,15 @@ export default async function HomePage() {
               </h2>
               <p className="mt-2 text-slate-500">
                 Everything you need, in order. Tick items off as you go — your
-                progress is saved automatically in this browser, so you can
-                close the tab and come back anytime.
+                progress is saved to your account so you can pick up where you
+                left off on any device.
               </p>
               <ul className="mt-5 space-y-2 text-sm text-slate-500">
                 <li className="flex items-center gap-2">
-                  <span className="text-indigo-500">✓</span> No account needed
+                  <span className="text-indigo-500">✓</span> Sign in with Google
                 </li>
                 <li className="flex items-center gap-2">
-                  <span className="text-indigo-500">✓</span> Saved on your device
+                  <span className="text-indigo-500">✓</span> Progress saved to your account
                 </li>
                 <li className="flex items-center gap-2">
                   <span className="text-indigo-500">✓</span> Covers documents to visa
