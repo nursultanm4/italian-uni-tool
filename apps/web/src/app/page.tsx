@@ -1,4 +1,5 @@
 import UniversityList, { type University } from './UniversityList'
+import Checklist from './Checklist'
 
 async function getUniversities(): Promise<University[]> {
   try {
@@ -20,17 +21,24 @@ const features = [
     href: '#universities',
   },
   {
+    icon: '🗂️',
+    title: 'Track Your Application',
+    text: 'An interactive checklist that saves your progress — documents, tests, portal steps, and visa.',
+    href: '#checklist',
+  },
+  {
     icon: '✅',
     title: 'Entry Requirements',
     text: 'GPA equivalency, language certificates (IELTS / TOLC / CISIA), portfolios, and motivational letters.',
     href: '#requirements',
   },
-  {
-    icon: '🧭',
-    title: 'Application Portal Guide',
-    text: 'Step-by-step help with Universitaly and university-specific portals, from signup to submission.',
-    href: '#portal',
-  },
+]
+
+const stats = [
+  { value: '9', label: 'Top universities' },
+  { value: '15+', label: 'English programs' },
+  { value: '€900+', label: 'Tuition from / year' },
+  { value: '5', label: 'Countries served' },
 ]
 
 const requirements = [
@@ -97,12 +105,22 @@ export default async function HomePage() {
               Explore Universities
             </a>
             <a
-              href="#requirements"
+              href="#checklist"
               className="rounded-xl border border-slate-200 bg-white px-6 py-3 text-sm font-semibold text-slate-700 shadow-sm transition-all duration-200 hover:border-slate-300 hover:shadow-md"
             >
-              View Requirements
+              Track My Application
             </a>
           </div>
+
+          {/* Stats */}
+          <dl className="mx-auto mt-14 grid max-w-3xl grid-cols-2 gap-px overflow-hidden rounded-2xl border border-slate-200 bg-slate-200 sm:grid-cols-4">
+            {stats.map((s) => (
+              <div key={s.label} className="bg-white px-4 py-5">
+                <dt className="text-2xl font-bold text-slate-900">{s.value}</dt>
+                <dd className="mt-1 text-xs text-slate-500">{s.label}</dd>
+              </div>
+            ))}
+          </dl>
         </div>
       </section>
 
@@ -136,8 +154,44 @@ export default async function HomePage() {
         </div>
       </section>
 
+      {/* Checklist */}
+      <section id="checklist" className="scroll-mt-16 py-16">
+        <div className="mx-auto max-w-6xl px-6">
+          <div className="grid gap-8 lg:grid-cols-[1fr_1.4fr] lg:items-start">
+            <div className="lg:sticky lg:top-24">
+              <span className="inline-flex items-center gap-1.5 rounded-full border border-indigo-100 bg-indigo-50 px-3 py-1 text-xs font-semibold uppercase tracking-wide text-indigo-600">
+                Interactive
+              </span>
+              <h2 className="mt-4 text-2xl font-bold text-slate-900">
+                Application Checklist
+              </h2>
+              <p className="mt-2 text-slate-500">
+                Everything you need, in order. Tick items off as you go — your
+                progress is saved automatically in this browser, so you can
+                close the tab and come back anytime.
+              </p>
+              <ul className="mt-5 space-y-2 text-sm text-slate-500">
+                <li className="flex items-center gap-2">
+                  <span className="text-indigo-500">✓</span> No account needed
+                </li>
+                <li className="flex items-center gap-2">
+                  <span className="text-indigo-500">✓</span> Saved on your device
+                </li>
+                <li className="flex items-center gap-2">
+                  <span className="text-indigo-500">✓</span> Covers documents to visa
+                </li>
+              </ul>
+            </div>
+            <Checklist />
+          </div>
+        </div>
+      </section>
+
       {/* Requirements */}
-      <section id="requirements" className="scroll-mt-16 py-16">
+      <section
+        id="requirements"
+        className="scroll-mt-16 border-t border-slate-100 bg-slate-50 py-16"
+      >
         <div className="mx-auto max-w-6xl px-6">
           <div className="mb-8">
             <h2 className="text-2xl font-bold text-slate-900">Entry Requirements</h2>
@@ -160,7 +214,7 @@ export default async function HomePage() {
       </section>
 
       {/* Portal */}
-      <section id="portal" className="scroll-mt-16 border-t border-slate-100 bg-slate-50 py-16">
+      <section id="portal" className="scroll-mt-16 border-t border-slate-100 py-16">
         <div className="mx-auto max-w-6xl px-6">
           <div className="mb-8">
             <h2 className="text-2xl font-bold text-slate-900">How to Apply</h2>
@@ -170,9 +224,9 @@ export default async function HomePage() {
             {portalSteps.map((s) => (
               <div
                 key={s.step}
-                className="rounded-2xl border border-slate-200 bg-white p-6"
+                className="rounded-2xl border border-slate-200 bg-slate-50 p-6"
               >
-                <div className="mb-4 text-3xl font-black text-indigo-100 leading-none select-none">
+                <div className="mb-4 text-3xl font-black text-indigo-200 leading-none select-none">
                   {s.step}
                 </div>
                 <h3 className="mb-2 text-sm font-bold text-slate-900">{s.title}</h3>

@@ -24,15 +24,21 @@ export default function RootLayout({
               <span className="text-xl leading-none">🇮🇹</span>
               <span className="text-slate-900">Italian Uni Tool</span>
             </a>
-            <nav className="hidden sm:flex items-center gap-7 text-sm font-medium text-slate-500">
-              <a href="#universities" className="hover:text-indigo-600 transition-colors duration-150">
+            <nav className="hidden items-center gap-7 text-sm font-medium text-slate-500 sm:flex">
+              <a href="#universities" className="transition-colors duration-150 hover:text-indigo-600">
                 Universities
               </a>
-              <a href="#requirements" className="hover:text-indigo-600 transition-colors duration-150">
+              <a href="#checklist" className="transition-colors duration-150 hover:text-indigo-600">
+                Checklist
+              </a>
+              <a href="#requirements" className="transition-colors duration-150 hover:text-indigo-600">
                 Requirements
               </a>
-              <a href="#portal" className="hover:text-indigo-600 transition-colors duration-150">
-                Apply
+              <a
+                href="#universities"
+                className="rounded-lg bg-indigo-600 px-3.5 py-1.5 text-white shadow-sm transition-colors duration-150 hover:bg-indigo-700"
+              >
+                Get started
               </a>
             </nav>
           </div>
