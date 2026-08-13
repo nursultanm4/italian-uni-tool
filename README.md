@@ -2,8 +2,6 @@
 
 Help Central Asia students navigate the process of applying to Italian universities.
 
-## What This App Does
-
 1. **Find Universities & Programs** — Browse Italian universities offering specific programs, with rankings, reputation info, and city guides.
 2. **Check Entry Requirements** — GPA equivalency tools, language certificate requirements (IELTS / TOLC / CISIA), portfolio checklists, and motivational letter guidance.
 3. **Understand the Application Portal** — Step-by-step guidance on Universitaly (national portal) vs university-specific portals, including account creation walkthroughs.
