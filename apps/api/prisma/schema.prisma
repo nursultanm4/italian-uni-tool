@@ -1,40 +1,27 @@
 generator client {
-  provider = "prisma-client-js"
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
 }
 
 datasource db {
   provider = "postgresql"
-  url      = env("DATABASE_URL")
 }
 
 model University {
-  id       Int       @id @default(autoincrement())
-  name     String
-  city     String
-  region   String?
-  ranking  Int?
-  website  String?
-  programs Program[]
+  id                  Int      @id @default(autoincrement())
+  name                String   @unique
+  city                String
+  region              String
+  ranking             Int
+  founded             Int
+  programs            String[]
+  languageRequirement String
+  /// Yearly tuition range in euros.
+  tuitionMin          Int
+  tuitionMax          Int
+  website             String
+  createdAt           DateTime @default(now())
+  updatedAt           DateTime @updatedAt
 
-  createdAt DateTime @default(now())
-}
-
-model Program {
-  id           Int        @id @default(autoincrement())
-  name         String
-  language     String     @default("English")
-  degreeLevel  String     // "Bachelor" | "Master"
-  tuitionFee   Float?
-  university   University @relation(fields: [universityId], references: [id])
-  universityId Int
-
-  requirements Requirement[]
-}
-
-model Requirement {
-  id        Int     @id @default(autoincrement())
-  type      String  // "GPA" | "IELTS" | "TOLC" | "CISIA" | "Portfolio" | "Motivation Letter"
-  details   String
-  program   Program @relation(fields: [programId], references: [id])
-  programId Int
+  @@index([ranking])
 }
