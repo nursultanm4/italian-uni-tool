@@ -1,25 +1,12 @@
 'use client'
 
 import { useEffect, useMemo, useState } from 'react'
-
-export type University = {
-  id: number
-  name: string
-  city: string
-  region: string
-  ranking: number
-  founded?: number
-  programs: string[]
-  languageRequirement: string
-  tuition: string
-  tuitionFrom?: number
-  website?: string
-}
+import { formatEuros, type University } from '@/lib/universities'
 
 type SortKey = 'ranking' | 'tuition' | 'name'
 
 const SORT_LABELS: Record<SortKey, string> = {
-  ranking: 'Ranking',
+  ranking: 'Our ranking',
   tuition: 'Tuition (low to high)',
   name: 'Name (A–Z)',
 }
@@ -33,7 +20,8 @@ function useSavedUniversities() {
   useEffect(() => {
     try {
       const raw = localStorage.getItem(STORAGE_KEY)
-      if (raw) setSaved(JSON.parse(raw))
+      const value: unknown = raw ? JSON.parse(raw) : []
+      if (Array.isArray(value)) setSaved(value)
     } catch {
       /* ignore malformed storage */
     }
@@ -41,9 +29,7 @@ function useSavedUniversities() {
 
   const toggle = (id: number) => {
     setSaved((prev) => {
-      const next = prev.includes(id)
-        ? prev.filter((x) => x !== id)
-        : [...prev, id]
+      const next = prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id]
       try {
         localStorage.setItem(STORAGE_KEY, JSON.stringify(next))
       } catch {
@@ -56,22 +42,29 @@ function useSavedUniversities() {
   return { saved, toggle }
 }
 
-export default function UniversityList({
-  universities,
-}: {
-  universities: University[]
-}) {
+export default function UniversityList({ universities }: { universities: University[] | null }) {
+  if (!universities) {
+    return (
+      <div className="rounded-2xl border border-dashed border-slate-300 bg-white p-12 text-center">
+        <p className="text-sm font-medium text-slate-600">Could not load universities.</p>
+        <p className="mt-1 text-xs text-slate-500">Please try again in a moment.</p>
+      </div>
+    )
+  }
+  return <UniversityBrowser universities={universities} />
+}
+
+function UniversityBrowser({ universities }: { universities: University[] }) {
   const [query, setQuery] = useState('')
   const [program, setProgram] = useState<string | null>(null)
   const [sort, setSort] = useState<SortKey>('ranking')
   const [savedOnly, setSavedOnly] = useState(false)
   const { saved, toggle } = useSavedUniversities()
 
-  const allPrograms = useMemo(() => {
-    const set = new Set<string>()
-    universities.forEach((u) => u.programs.forEach((p) => set.add(p)))
-    return Array.from(set).sort()
-  }, [universities])
+  const allPrograms = useMemo(
+    () => [...new Set(universities.flatMap((u) => u.programs))].sort(),
+    [universities],
+  )
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase()
@@ -89,25 +82,12 @@ export default function UniversityList({
 
     list = [...list].sort((a, b) => {
       if (sort === 'name') return a.name.localeCompare(b.name)
-      if (sort === 'tuition')
-        return (a.tuitionFrom ?? Infinity) - (b.tuitionFrom ?? Infinity)
+      if (sort === 'tuition') return a.tuitionMin - b.tuitionMin
       return a.ranking - b.ranking
     })
 
     return list
   }, [universities, query, program, sort, savedOnly, saved])
-
-  if (universities.length === 0) {
-    return (
-      <div className="rounded-2xl border border-dashed border-slate-300 bg-white p-12 text-center text-slate-400">
-        <div className="mb-3 text-3xl">⚠️</div>
-        <p className="text-sm font-medium">Could not load universities.</p>
-        <p className="mt-1 text-xs text-slate-400">
-          Is the API running on port 4000?
-        </p>
-      </div>
-    )
-  }
 
   const hasFilters = query || program || savedOnly
 
@@ -117,6 +97,7 @@ export default function UniversityList({
       <div className="mb-5 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div className="relative w-full sm:max-w-sm">
           <svg
+            aria-hidden="true"
             className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400"
             fill="none"
             stroke="currentColor"
@@ -130,11 +111,12 @@ export default function UniversityList({
             />
           </svg>
           <input
-            type="text"
+            type="search"
+            aria-label="Search universities"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder="Search by city, program, or university…"
-            className="w-full rounded-xl border border-slate-200 bg-white py-2.5 pl-10 pr-4 text-sm text-slate-900 shadow-sm outline-none transition-all duration-150 placeholder:text-slate-400 focus:border-indigo-400 focus:ring-[3px] focus:ring-indigo-100"
+            className="w-full rounded-xl border border-slate-200 bg-white py-2.5 pl-10 pr-4 text-sm text-slate-900 shadow-xs outline-hidden transition-all duration-150 placeholder:text-slate-400 focus:border-indigo-400 focus:ring-[3px] focus:ring-indigo-100"
           />
         </div>
 
@@ -142,7 +124,7 @@ export default function UniversityList({
           <button
             type="button"
             onClick={() => setSavedOnly((v) => !v)}
-            className={`inline-flex items-center gap-1.5 rounded-xl border px-3 py-2.5 text-sm font-medium shadow-sm transition-colors duration-150 ${
+            className={`inline-flex items-center gap-1.5 rounded-xl border px-3 py-2.5 text-sm font-medium shadow-xs transition-colors duration-150 ${
               savedOnly
                 ? 'border-amber-200 bg-amber-50 text-amber-700'
                 : 'border-slate-200 bg-white text-slate-600 hover:border-slate-300'
@@ -162,7 +144,7 @@ export default function UniversityList({
             <select
               value={sort}
               onChange={(e) => setSort(e.target.value as SortKey)}
-              className="cursor-pointer appearance-none rounded-xl border border-slate-200 bg-white py-2.5 pl-3 pr-9 text-sm font-medium text-slate-600 shadow-sm outline-none transition-colors duration-150 hover:border-slate-300 focus:border-indigo-400"
+              className="cursor-pointer appearance-none rounded-xl border border-slate-200 bg-white py-2.5 pl-3 pr-9 text-sm font-medium text-slate-600 shadow-xs outline-hidden transition-colors duration-150 hover:border-slate-300 focus:border-indigo-400"
             >
               {(Object.keys(SORT_LABELS) as SortKey[]).map((k) => (
                 <option key={k} value={k}>
@@ -171,6 +153,7 @@ export default function UniversityList({
               ))}
             </select>
             <svg
+              aria-hidden="true"
               className="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400"
               fill="none"
               stroke="currentColor"
@@ -219,8 +202,7 @@ export default function UniversityList({
       {/* Result count */}
       <div className="mb-4 flex items-center justify-between text-sm text-slate-400">
         <span>
-          {filtered.length}{' '}
-          {filtered.length === 1 ? 'university' : 'universities'}
+          {filtered.length} {filtered.length === 1 ? 'university' : 'universities'}
           {hasFilters ? ' found' : ''}
         </span>
         {hasFilters && (
@@ -242,9 +224,7 @@ export default function UniversityList({
       {filtered.length === 0 ? (
         <div className="rounded-2xl border border-dashed border-slate-300 bg-white p-12 text-center">
           <div className="mb-2 text-2xl">🔍</div>
-          <p className="text-sm font-medium text-slate-600">
-            No universities match your filters.
-          </p>
+          <p className="text-sm font-medium text-slate-600">No universities match your filters.</p>
           <p className="mt-1 text-xs text-slate-400">
             Try a different program or clear your search.
           </p>
@@ -256,12 +236,12 @@ export default function UniversityList({
             return (
               <div
                 key={uni.id}
-                className="flex flex-col rounded-2xl border border-slate-200 bg-white p-5 shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:border-indigo-200 hover:shadow-md"
+                className="flex flex-col rounded-2xl border border-slate-200 bg-white p-5 shadow-xs transition-all duration-200 hover:-translate-y-0.5 hover:border-indigo-200 hover:shadow-md"
               >
                 {/* Top row */}
                 <div className="mb-3 flex items-center justify-between">
                   <span className="rounded-full bg-indigo-50 px-2.5 py-0.5 text-xs font-semibold text-indigo-600">
-                    #{uni.ranking} in Italy
+                    #{uni.ranking} on our list
                   </span>
                   <button
                     type="button"
@@ -279,12 +259,10 @@ export default function UniversityList({
                 </div>
 
                 {/* Name */}
-                <h3 className="text-sm font-bold leading-snug text-slate-900">
-                  {uni.name}
-                </h3>
+                <h3 className="text-sm font-bold leading-snug text-slate-900">{uni.name}</h3>
                 <p className="mt-1 text-xs text-slate-400">
                   {uni.city}, {uni.region}
-                  {uni.founded ? ` · est. ${uni.founded}` : ''}
+                  {` · est. ${uni.founded}`}
                 </p>
 
                 {/* Programs */}
@@ -307,41 +285,38 @@ export default function UniversityList({
                 <div className="mt-auto space-y-1.5 border-t border-slate-100 pt-3.5">
                   <div className="flex items-baseline justify-between text-xs">
                     <span className="text-slate-400">Language</span>
-                    <span className="font-medium text-slate-700">
-                      {uni.languageRequirement}
-                    </span>
+                    <span className="font-medium text-slate-700">{uni.languageRequirement}</span>
                   </div>
                   <div className="flex items-baseline justify-between text-xs">
                     <span className="text-slate-400">Tuition</span>
                     <span className="font-medium text-slate-700">
-                      {uni.tuition}
+                      {formatEuros(uni.tuitionMin)} – {formatEuros(uni.tuitionMax)} / year
                     </span>
                   </div>
                 </div>
 
-                {uni.website && (
-                  <a
-                    href={uni.website}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="mt-4 inline-flex items-center justify-center gap-1.5 rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-xs font-semibold text-slate-700 transition-colors duration-150 hover:border-indigo-200 hover:bg-indigo-50 hover:text-indigo-600"
+                <a
+                  href={uni.website}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="mt-4 inline-flex items-center justify-center gap-1.5 rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-xs font-semibold text-slate-700 transition-colors duration-150 hover:border-indigo-200 hover:bg-indigo-50 hover:text-indigo-600"
+                >
+                  Visit website
+                  <svg
+                    aria-hidden="true"
+                    className="h-3.5 w-3.5"
+                    fill="none"
+                    stroke="currentColor"
+                    viewBox="0 0 24 24"
                   >
-                    Visit website
-                    <svg
-                      className="h-3.5 w-3.5"
-                      fill="none"
-                      stroke="currentColor"
-                      viewBox="0 0 24 24"
-                    >
-                      <path
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                        strokeWidth={2}
-                        d="M14 5h5v5m0-5L10 14M5 7v12h12"
-                      />
-                    </svg>
-                  </a>
-                )}
+                    <path
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      strokeWidth={2}
+                      d="M14 5h5v5m0-5L10 14M5 7v12h12"
+                    />
+                  </svg>
+                </a>
               </div>
             )
           })}

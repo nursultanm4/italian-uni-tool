@@ -1,7 +1,7 @@
 'use client'
 
+import { useSession } from 'next-auth/react'
 import { useEffect, useMemo, useState } from 'react'
-import { useSession, signIn } from 'next-auth/react'
 
 type ChecklistItem = {
   id: string
@@ -45,7 +45,7 @@ const GROUPS: ChecklistGroup[] = [
       },
       {
         id: 'tolc',
-        label: 'Admission test (TOLC / CISIA) if required',
+        label: 'Admission test (CISIA TOLC) if required',
         hint: 'Common for engineering, sciences, and economics.',
       },
     ],
@@ -95,46 +95,45 @@ const GROUPS: ChecklistGroup[] = [
 const ALL_ITEMS = GROUPS.flatMap((g) => g.items)
 const STORAGE_KEY = 'iut.checklist'
 
+type Progress = Record<string, boolean>
+
+function readProgress(key: string): Progress {
+  try {
+    const value: unknown = JSON.parse(localStorage.getItem(key) ?? '{}')
+    return value && typeof value === 'object' ? (value as Progress) : {}
+  } catch {
+    return {}
+  }
+}
+
 export default function Checklist() {
   const { data: session, status } = useSession()
-  const [done, setDone] = useState<Record<string, boolean>>({})
+  const [done, setDone] = useState<Progress>({})
   const [hydrated, setHydrated] = useState(false)
 
+  // Guests and each signed-in account keep separate progress in this browser.
+  const account = session?.user?.email
+  const storageKey = account ? `${STORAGE_KEY}:${account}` : STORAGE_KEY
+
   useEffect(() => {
-    try {
-      const raw = localStorage.getItem(STORAGE_KEY)
-      if (raw) setDone(JSON.parse(raw))
-    } catch {
-      /* ignore malformed storage */
-    }
+    if (status === 'loading') return
+    setDone(readProgress(storageKey))
     setHydrated(true)
-  }, [])
+  }, [status, storageKey])
 
-  const toggle = (id: string) => {
-    setDone((prev) => {
-      const next = { ...prev, [id]: !prev[id] }
-      try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(next))
-      } catch {
-        /* ignore */
-      }
-      return next
-    })
-  }
-
-  const reset = () => {
-    setDone({})
+  const save = (next: Progress) => {
+    setDone(next)
     try {
-      localStorage.removeItem(STORAGE_KEY)
+      localStorage.setItem(storageKey, JSON.stringify(next))
     } catch {
-      /* ignore */
+      /* storage may be full or blocked; progress still works for this visit */
     }
   }
 
-  const completed = useMemo(
-    () => ALL_ITEMS.filter((i) => done[i.id]).length,
-    [done],
-  )
+  const toggle = (id: string) => save({ ...done, [id]: !done[id] })
+  const reset = () => save({})
+
+  const completed = useMemo(() => ALL_ITEMS.filter((i) => done[i.id]).length, [done])
   const total = ALL_ITEMS.length
   const percent = Math.round((completed / total) * 100)
 
@@ -146,41 +145,13 @@ export default function Checklist() {
     )
   }
 
-  if (!session) {
-    return (
-      <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white p-10 text-center">
-        <div className="mb-3 text-4xl">🔒</div>
-        <h3 className="mb-2 text-base font-bold text-slate-900">
-          Sign in to track your progress
-        </h3>
-        <p className="mb-6 text-sm text-slate-500">
-          Your checklist is tied to your account so you never lose your progress.
-        </p>
-        <button
-          onClick={() => signIn('google')}
-          className="inline-flex items-center gap-2.5 rounded-xl bg-indigo-600 px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-indigo-700"
-        >
-          <svg className="h-4 w-4" viewBox="0 0 24 24" aria-hidden>
-            <path fill="currentColor" fillOpacity=".9" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/>
-            <path fill="currentColor" fillOpacity=".9" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/>
-            <path fill="currentColor" fillOpacity=".9" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l3.66-2.84z"/>
-            <path fill="currentColor" fillOpacity=".9" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/>
-          </svg>
-          Sign in with Google
-        </button>
-      </div>
-    )
-  }
-
   return (
     <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white">
       {/* Progress header */}
       <div className="border-b border-slate-100 bg-slate-50 p-5 sm:p-6">
         <div className="flex items-end justify-between">
           <div>
-            <p className="text-sm font-semibold text-slate-900">
-              Your progress
-            </p>
+            <p className="text-sm font-semibold text-slate-900">Your progress</p>
             <p className="mt-0.5 text-xs text-slate-500">
               {/* Avoid hydration mismatch: show neutral copy until hydrated */}
               {hydrated
@@ -190,9 +161,7 @@ export default function Checklist() {
                 : `${total} steps to complete`}
             </p>
           </div>
-          <span className="text-2xl font-bold text-indigo-600">
-            {hydrated ? percent : 0}%
-          </span>
+          <span className="text-2xl font-bold text-indigo-600">{hydrated ? percent : 0}%</span>
         </div>
         <div className="mt-3 h-2 w-full overflow-hidden rounded-full bg-slate-200">
           <div
@@ -228,11 +197,11 @@ export default function Checklist() {
                         type="checkbox"
                         checked={checked}
                         onChange={() => toggle(item.id)}
-                        className="sr-only"
+                        className="peer sr-only"
                       />
                       <span
-                        aria-hidden
-                        className={`mt-0.5 flex h-5 w-5 flex-none items-center justify-center rounded-md border transition-colors duration-150 ${
+                        aria-hidden="true"
+                        className={`mt-0.5 flex h-5 w-5 flex-none items-center justify-center rounded-md border transition-colors duration-150 peer-focus-visible:ring-[3px] peer-focus-visible:ring-indigo-200 ${
                           checked
                             ? 'border-indigo-600 bg-indigo-600 text-white'
                             : 'border-slate-300 bg-white'
@@ -240,6 +209,7 @@ export default function Checklist() {
                       >
                         {checked && (
                           <svg
+                            aria-hidden="true"
                             className="h-3 w-3"
                             fill="none"
                             stroke="currentColor"
@@ -257,16 +227,12 @@ export default function Checklist() {
                       <span>
                         <span
                           className={`block text-sm font-medium transition-colors ${
-                            checked
-                              ? 'text-slate-400 line-through'
-                              : 'text-slate-800'
+                            checked ? 'text-slate-400 line-through' : 'text-slate-800'
                           }`}
                         >
                           {item.label}
                         </span>
-                        <span className="block text-xs text-slate-400">
-                          {item.hint}
-                        </span>
+                        <span className="block text-xs text-slate-400">{item.hint}</span>
                       </span>
                     </label>
                   </li>

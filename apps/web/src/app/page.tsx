@@ -1,23 +1,13 @@
-import UniversityList, { type University } from './UniversityList'
-import Checklist from './Checklist'
-
-async function getUniversities(): Promise<University[]> {
-  try {
-    const res = await fetch(`${process.env.API_URL}/api/universities`, {
-      cache: 'no-store',
-    })
-    const json = await res.json()
-    return json.data
-  } catch {
-    return []
-  }
-}
+import Checklist from '@/components/Checklist'
+import GradeConverter from '@/components/GradeConverter'
+import UniversityList from '@/components/UniversityList'
+import { formatEuros, getUniversities, type University } from '@/lib/universities'
 
 const features = [
   {
     icon: '🎓',
     title: 'Find Universities & Programs',
-    text: 'Browse Italian universities and English-taught programs, with rankings, cities, and tuition fees.',
+    text: 'Search Italian universities by city or field of study, and compare language requirements and tuition.',
     href: '#universities',
   },
   {
@@ -29,26 +19,31 @@ const features = [
   {
     icon: '✅',
     title: 'Entry Requirements',
-    text: 'GPA equivalency, language certificates (IELTS / TOLC / CISIA), portfolios, and motivational letters.',
+    text: 'Convert your grades and see what to prepare: language certificates, admission tests, portfolio, and motivational letter.',
     href: '#requirements',
   },
 ]
 
-const stats = [
-  { value: '9', label: 'Top universities' },
-  { value: '15+', label: 'English programs' },
-  { value: '€900+', label: 'Tuition from / year' },
-  { value: '5', label: 'Countries served' },
-]
+function getStats(universities: University[]) {
+  return [
+    { value: universities.length, label: 'Universities' },
+    { value: new Set(universities.map((u) => u.city)).size, label: 'Cities' },
+    { value: new Set(universities.flatMap((u) => u.programs)).size, label: 'Fields of study' },
+    {
+      value: formatEuros(Math.min(...universities.map((u) => u.tuitionMin))),
+      label: 'Lowest tuition / year',
+    },
+  ]
+}
 
 const requirements = [
   {
     label: 'GPA Equivalency',
-    desc: 'Convert your Central Asian diploma grades to the Italian scale. Most programs expect the equivalent of a strong B average (28/30 in Italian grading).',
+    desc: 'Italian exams are graded from 18 to 30. Universities convert your diploma average to that scale, and competitive programs set their own minimum.',
   },
   {
     label: 'Language Certificate',
-    desc: 'English-taught programs typically require IELTS 6.0–6.5 or equivalent. Sciences and engineering often require TOLC-I or CISIA admission tests.',
+    desc: 'English-taught programs typically require IELTS 6.0–6.5 or equivalent. Science and engineering degrees often add a CISIA admission test such as TOLC-I.',
   },
   {
     label: 'Portfolio',
@@ -80,47 +75,50 @@ const portalSteps = [
 
 export default async function HomePage() {
   const universities = await getUniversities()
+  const stats = universities?.length ? getStats(universities) : []
 
   return (
     <>
       {/* Hero */}
-      <section className="border-b border-slate-100 bg-gradient-to-b from-slate-50 to-white">
+      <section className="border-b border-slate-100 bg-linear-to-b from-slate-50 to-white">
         <div className="mx-auto max-w-6xl px-6 py-24 text-center">
           <div className="mb-5 inline-flex items-center gap-2 rounded-full border border-indigo-100 bg-indigo-50 px-4 py-1.5 text-xs font-semibold text-indigo-600 tracking-wide uppercase">
             For Central Asian students &nbsp; 🇰🇿 🇺🇿 🇰🇬 🇹🇯 🇹🇲
           </div>
           <h1 className="mx-auto max-w-3xl text-4xl font-bold tracking-tight text-slate-900 sm:text-[3.25rem] sm:leading-[1.15]">
-            Your path to studying in{' '}
-            <span className="text-indigo-600">Italy</span>,<br className="hidden sm:block" /> made clear.
+            Your path to studying in <span className="text-indigo-600">Italy</span>,
+            <br className="hidden sm:block" /> made clear.
           </h1>
           <p className="mx-auto mt-5 max-w-xl text-lg text-slate-500 leading-relaxed">
-            Find universities and programs, understand what you need to apply,
-            and navigate the Italian application portal — all in one place.
+            Find universities and programs, understand what you need to apply, and navigate the
+            Italian application portal — all in one place.
           </p>
           <div className="mt-9 flex flex-wrap justify-center gap-3">
             <a
               href="#universities"
-              className="rounded-xl bg-indigo-600 px-6 py-3 text-sm font-semibold text-white shadow-sm transition-all duration-200 hover:bg-indigo-700 hover:shadow-md"
+              className="rounded-xl bg-indigo-600 px-6 py-3 text-sm font-semibold text-white shadow-xs transition-all duration-200 hover:bg-indigo-700 hover:shadow-md"
             >
               Explore Universities
             </a>
             <a
               href="#checklist"
-              className="rounded-xl border border-slate-200 bg-white px-6 py-3 text-sm font-semibold text-slate-700 shadow-sm transition-all duration-200 hover:border-slate-300 hover:shadow-md"
+              className="rounded-xl border border-slate-200 bg-white px-6 py-3 text-sm font-semibold text-slate-700 shadow-xs transition-all duration-200 hover:border-slate-300 hover:shadow-md"
             >
               Track My Application
             </a>
           </div>
 
           {/* Stats */}
-          <dl className="mx-auto mt-14 grid max-w-3xl grid-cols-2 gap-px overflow-hidden rounded-2xl border border-slate-200 bg-slate-200 sm:grid-cols-4">
-            {stats.map((s) => (
-              <div key={s.label} className="bg-white px-4 py-5">
-                <dt className="text-2xl font-bold text-slate-900">{s.value}</dt>
-                <dd className="mt-1 text-xs text-slate-500">{s.label}</dd>
-              </div>
-            ))}
-          </dl>
+          {stats.length > 0 && (
+            <dl className="mx-auto mt-14 grid max-w-3xl grid-cols-2 gap-px overflow-hidden rounded-2xl border border-slate-200 bg-slate-200 sm:grid-cols-4">
+              {stats.map((s) => (
+                <div key={s.label} className="flex flex-col-reverse bg-white px-4 py-5">
+                  <dt className="text-xs text-slate-500">{s.label}</dt>
+                  <dd className="mb-1 text-2xl font-bold text-slate-900">{s.value}</dd>
+                </div>
+              ))}
+            </dl>
+          )}
         </div>
       </section>
 
@@ -142,12 +140,15 @@ export default async function HomePage() {
       </section>
 
       {/* Universities */}
-      <section id="universities" className="scroll-mt-16 border-t border-slate-100 bg-slate-50 py-16">
+      <section
+        id="universities"
+        className="scroll-mt-16 border-t border-slate-100 bg-slate-50 py-16"
+      >
         <div className="mx-auto max-w-6xl px-6">
           <div className="mb-8">
             <h2 className="text-2xl font-bold text-slate-900">Universities</h2>
             <p className="mt-1 text-slate-500">
-              Top Italian universities and their programs for international students.
+              Compare fields of study, language requirements, and tuition.
             </p>
           </div>
           <UniversityList universities={universities} />
@@ -162,20 +163,17 @@ export default async function HomePage() {
               <span className="inline-flex items-center gap-1.5 rounded-full border border-indigo-100 bg-indigo-50 px-3 py-1 text-xs font-semibold uppercase tracking-wide text-indigo-600">
                 Interactive
               </span>
-              <h2 className="mt-4 text-2xl font-bold text-slate-900">
-                Application Checklist
-              </h2>
+              <h2 className="mt-4 text-2xl font-bold text-slate-900">Application Checklist</h2>
               <p className="mt-2 text-slate-500">
-                Everything you need, in order. Tick items off as you go — your
-                progress is saved to your account so you can pick up where you
-                left off on any device.
+                Everything you need, in order. Tick items off as you go and pick up where you left
+                off next time.
               </p>
               <ul className="mt-5 space-y-2 text-sm text-slate-500">
                 <li className="flex items-center gap-2">
-                  <span className="text-indigo-500">✓</span> Sign in with Google
+                  <span className="text-indigo-500">✓</span> No account needed
                 </li>
                 <li className="flex items-center gap-2">
-                  <span className="text-indigo-500">✓</span> Progress saved to your account
+                  <span className="text-indigo-500">✓</span> Progress saved in this browser
                 </li>
                 <li className="flex items-center gap-2">
                   <span className="text-indigo-500">✓</span> Covers documents to visa
@@ -199,12 +197,10 @@ export default async function HomePage() {
               What you typically need to prepare before applying.
             </p>
           </div>
+          <GradeConverter />
           <div className="grid gap-4 sm:grid-cols-2">
             {requirements.map((r) => (
-              <div
-                key={r.label}
-                className="rounded-2xl border border-slate-200 bg-white p-6"
-              >
+              <div key={r.label} className="rounded-2xl border border-slate-200 bg-white p-6">
                 <h3 className="mb-2 text-sm font-bold text-slate-900">{r.label}</h3>
                 <p className="text-sm leading-relaxed text-slate-500">{r.desc}</p>
               </div>
@@ -222,10 +218,7 @@ export default async function HomePage() {
           </div>
           <div className="grid gap-4 md:grid-cols-3">
             {portalSteps.map((s) => (
-              <div
-                key={s.step}
-                className="rounded-2xl border border-slate-200 bg-slate-50 p-6"
-              >
+              <div key={s.step} className="rounded-2xl border border-slate-200 bg-slate-50 p-6">
                 <div className="mb-4 text-3xl font-black text-indigo-200 leading-none select-none">
                   {s.step}
                 </div>
