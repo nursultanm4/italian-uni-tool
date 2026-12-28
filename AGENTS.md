@@ -1,9 +1,15 @@
 # Agent guide
 
-Bun monorepo for an app that helps Central Asian students apply to Italian universities. Setup, configuration and API reference are in [README.md](./README.md).
+Bun monorepo for an app that helps Central Asian students apply to Italian universities.
 
 - `apps/web`: Next.js 16 (App Router), React 19, Tailwind CSS 4. Fetches data from the API and has no database access.
 - `apps/api`: Fastify 5, Zod, Prisma 7. The only service that talks to PostgreSQL.
+
+## Running locally
+
+`docker compose up --build` starts the database, applies migrations and seeds, and serves the web app on port 3000 and the API on port 4000. Environment variables are listed in each app's `.env.example`.
+
+Database tests are skipped unless `TEST_DATABASE_URL` points to a migrated and seeded database.
 
 ## Before pushing
 
